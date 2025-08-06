@@ -66,9 +66,10 @@ document.addEventListener('DOMContentLoaded', function() {
     // Form validation
     function validateForm() {
         const meetingTitle = document.getElementById('meeting_title').value.trim();
-        const hasFile = selectedFile !== null;
+        const hasFile = selectedFile !== null || fileInput.files.length > 0;
         
         submitBtn.disabled = !(meetingTitle && hasFile);
+        return meetingTitle && hasFile;
     }
 
     // Form input listeners
@@ -80,6 +81,12 @@ document.addEventListener('DOMContentLoaded', function() {
         
         if (!validateForm()) {
             showAlert('error', 'Please fill in all required fields and select an audio file.');
+            return;
+        }
+        
+        // Make sure we have a file in the form data
+        if (!selectedFile && fileInput.files.length === 0) {
+            showAlert('error', 'Please select an audio file.');
             return;
         }
         

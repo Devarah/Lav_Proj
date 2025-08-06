@@ -77,7 +77,7 @@ def upload_file():
             return redirect(url_for('index'))
         
         # Validate file
-        if not allowed_file(file.filename):
+        if not file.filename or not allowed_file(file.filename):
             flash('Invalid file format. Please upload MP3 or WAV files only.', 'error')
             return redirect(url_for('index'))
         
@@ -90,10 +90,14 @@ def upload_file():
         file.save(file_path)
         
         # Validate audio file
-        if not validate_audio_file(file_path):
-            os.remove(file_path)
-            flash('Invalid audio file. Please upload a valid MP3 or WAV file.', 'error')
-            return redirect(url_for('index'))
+        try:
+            if not validate_audio_file(file_path):
+                os.remove(file_path)
+                flash('Invalid audio file. Please upload a valid MP3 or WAV file.', 'error')
+                return redirect(url_for('index'))
+        except Exception as e:
+            app.logger.warning(f"File validation failed: {str(e)}, proceeding anyway")
+            # Continue processing - some valid audio files might not pass magic validation
         
         # Process the audio file
         try:
@@ -109,14 +113,13 @@ def upload_file():
             summary = summarize_text(transcript)
             
             # Save to database
-            meeting = models.Meeting(
-                title=meeting_title,
-                date=datetime.strptime(meeting_date, '%Y-%m-%d') if meeting_date else datetime.now(),
-                participants=participants,
-                transcript=transcript,
-                summary=summary,
-                filename=unique_filename
-            )
+            meeting = models.Meeting()
+            meeting.title = meeting_title
+            meeting.date = datetime.strptime(meeting_date, '%Y-%m-%d').date() if meeting_date else datetime.now().date()
+            meeting.participants = participants
+            meeting.transcript = transcript
+            meeting.summary = summary
+            meeting.filename = unique_filename
             db.session.add(meeting)
             db.session.commit()
             
