@@ -134,7 +134,15 @@ def upload_file():
             # Clean up uploaded file
             if os.path.exists(file_path):
                 os.remove(file_path)
-            flash(f'Error processing audio file: {str(e)}', 'error')
+            
+            # Check if it's an API quota issue
+            error_message = str(e)
+            if "quota" in error_message.lower() or "429" in error_message:
+                flash('OpenAI API quota exceeded. Please check your OpenAI account billing and usage limits.', 'error')
+            elif "insufficient_quota" in error_message.lower():
+                flash('Insufficient OpenAI API quota. Please add credits to your OpenAI account or upgrade your plan.', 'error')
+            else:
+                flash(f'Error processing audio file: {str(e)}', 'error')
             return redirect(url_for('index'))
             
     except Exception as e:

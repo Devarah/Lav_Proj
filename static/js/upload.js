@@ -20,10 +20,13 @@ document.addEventListener('DOMContentLoaded', function() {
     const processingModal = new bootstrap.Modal(document.getElementById('processingModal'));
     let selectedFile = null;
     
-    // Upload area interactions
-    uploadArea.addEventListener('click', function() {
-        console.log('Upload area clicked');
-        fileInput.click();
+    // Upload area interactions - prevent event propagation issues
+    uploadArea.addEventListener('click', function(e) {
+        // Only trigger if the click is on the upload area itself, not the file input
+        if (e.target === uploadArea || uploadArea.contains(e.target)) {
+            console.log('Upload area clicked');
+            // The file input overlay should handle the click
+        }
     });
     
     uploadArea.addEventListener('dragover', function(e) {

@@ -66,13 +66,13 @@
                         </label>
                         
                         <!-- Simple Upload Area -->
-                        <div class="upload-area border rounded p-4 text-center" 
+                        <div class="upload-area border rounded p-4 text-center position-relative" 
                              id="uploadArea" 
-                             style="cursor: pointer; border: 2px dashed #dee2e6; background: transparent; transition: all 0.3s ease;">
+                             style="cursor: pointer; border: 2px dashed #dee2e6; background: transparent; transition: all 0.3s ease; min-height: 150px;">
                             <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
                             <h5 class="mb-2">Drop your audio file here or click to browse</h5>
                             <p class="text-muted mb-0">Supports MP3, WAV, MP4, and M4A files (max 100MB)</p>
-                            <input type="file" id="audio_file" name="audio_file" accept=".mp3,.wav,.mp4,.m4a" required style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;">
+                            <input type="file" id="audio_file" name="audio_file" accept=".mp3,.wav,.mp4,.m4a" required style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; z-index: 10;">
                         </div>
                         
                         <!-- File Info Display -->
