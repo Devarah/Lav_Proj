@@ -1,71 +1,96 @@
-// Upload form handling and Dropzone configuration
+// Upload form handling - Simple and reliable
 
 document.addEventListener('DOMContentLoaded', function() {
+    console.log('Upload script loaded');
+    
     const uploadForm = document.getElementById('uploadForm');
     const submitBtn = document.getElementById('submitBtn');
     const fileInput = document.getElementById('audio_file');
-    const dropzoneElement = document.getElementById('dropzone');
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInfo = document.getElementById('fileInfo');
+    const fileName = document.getElementById('fileName');
+    const fileDetails = document.getElementById('fileDetails');
+    const removeFileBtn = document.getElementById('removeFile');
+    
+    if (!uploadForm || !submitBtn || !fileInput || !uploadArea) {
+        console.error('Required elements not found');
+        return;
+    }
+    
     const processingModal = new bootstrap.Modal(document.getElementById('processingModal'));
-    
     let selectedFile = null;
-
-    // Configure Dropzone
-    Dropzone.autoDiscover = false;
     
-    const dropzone = new Dropzone(dropzoneElement, {
-        url: '/upload', // Point to our upload endpoint
-        autoProcessQueue: false,
-        maxFiles: 1,
-        acceptedFiles: '.mp3,.wav',
-        maxFilesize: 100, // 100MB
-        addRemoveLinks: true,
-        clickable: true, // Ensure clickable is enabled
-        dictDefaultMessage: `
-            <div class="text-center">
-                <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
-                <h5>Drop your audio file here or click to browse</h5>
-                <p class="text-muted mb-0">Supports MP3 and WAV files (max 100MB)</p>
-            </div>
-        `,
-        dictRemoveFile: '<i class="fas fa-trash text-danger"></i>',
-        dictCancelUpload: '<i class="fas fa-times text-warning"></i>',
-        dictUploadCanceled: 'Upload cancelled',
-        dictInvalidFileType: 'Invalid file type. Please upload MP3 or WAV files only.',
-        dictFileTooBig: 'File is too large. Maximum size is 100MB.',
-        dictMaxFilesExceeded: 'Only one file can be uploaded at a time.',
+    // Upload area interactions
+    uploadArea.addEventListener('click', function() {
+        console.log('Upload area clicked');
+        fileInput.click();
+    });
+    
+    uploadArea.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        uploadArea.style.borderColor = '#0d6efd';
+        uploadArea.style.background = 'rgba(13, 110, 253, 0.1)';
+    });
+    
+    uploadArea.addEventListener('dragleave', function(e) {
+        e.preventDefault();
+        uploadArea.style.borderColor = '#dee2e6';
+        uploadArea.style.background = 'transparent';
+    });
+    
+    uploadArea.addEventListener('drop', function(e) {
+        e.preventDefault();
+        uploadArea.style.borderColor = '#dee2e6';
+        uploadArea.style.background = 'transparent';
         
-        init: function() {
-            const dz = this;
-            
-            // Handle file added
-            dz.on('addedfile', function(file) {
-                selectedFile = file;
-                try {
-                    fileInput.files = createFileList([file]);
-                } catch (e) {
-                    console.log('Could not set file input files:', e);
-                }
-                validateForm();
-                
-                // Show file info
-                showFileInfo(file);
-            });
-            
-            // Handle file removed
-            dz.on('removedfile', function(file) {
-                selectedFile = null;
-                fileInput.value = '';
-                validateForm();
-                hideFileInfo();
-            });
-            
-            // Handle errors
-            dz.on('error', function(file, message) {
-                console.error('Dropzone error:', message);
-                showAlert('error', message);
-                dz.removeFile(file);
-            });
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            handleFileSelection(files[0]);
         }
+    });
+
+    // File selection handler
+    function handleFileSelection(file) {
+        console.log('File selected:', file.name, file.size);
+        
+        // Validate file type
+        const validTypes = ['audio/mpeg', 'audio/wav', 'audio/x-wav', 'audio/mp4', 'audio/m4a'];
+        const validExtensions = /\.(mp3|wav|mp4|m4a)$/i;
+        
+        if (!validTypes.includes(file.type) && !file.name.toLowerCase().match(validExtensions)) {
+            showAlert('error', 'Invalid file type. Please upload MP3, WAV, MP4, or M4A audio files only.');
+            return;
+        }
+        
+        // Validate file size (100MB)
+        if (file.size > 100 * 1024 * 1024) {
+            showAlert('error', 'File is too large. Maximum size is 100MB.');
+            return;
+        }
+        
+        selectedFile = file;
+        displayFileInfo(file);
+        validateForm();
+    }
+    
+    // Display file information
+    function displayFileInfo(file) {
+        const fileSize = formatFileSize(file.size);
+        const fileType = file.type || 'Unknown';
+        
+        fileName.textContent = file.name;
+        fileDetails.textContent = `Size: ${fileSize} | Type: ${fileType}`;
+        fileInfo.style.display = 'block';
+        uploadArea.style.display = 'none';
+    }
+    
+    // Remove file
+    removeFileBtn.addEventListener('click', function() {
+        selectedFile = null;
+        fileInput.value = '';
+        fileInfo.style.display = 'none';
+        uploadArea.style.display = 'block';
+        validateForm();
     });
 
     // Form validation
@@ -75,14 +100,6 @@ document.addEventListener('DOMContentLoaded', function() {
         
         submitBtn.disabled = !(meetingTitle && hasFile);
         return meetingTitle && hasFile;
-    }
-
-    // Fallback upload button
-    const fallbackUpload = document.getElementById('fallbackUpload');
-    if (fallbackUpload) {
-        fallbackUpload.addEventListener('click', function() {
-            fileInput.click();
-        });
     }
 
     // Form input listeners
@@ -204,40 +221,13 @@ document.addEventListener('DOMContentLoaded', function() {
         }, 5000);
     }
 
-    // File input change listener (fallback)
+    // File input change listener
     fileInput.addEventListener('change', function(e) {
+        console.log('File input changed', e.target.files.length);
+        
         if (e.target.files.length > 0) {
             const file = e.target.files[0];
-            
-            // Validate file type
-            const validTypes = ['audio/mpeg', 'audio/wav', 'audio/x-wav', 'audio/mp4', 'audio/m4a'];
-            const validExtensions = /\.(mp3|wav|mp4|m4a)$/i;
-            
-            if (!validTypes.includes(file.type) && !file.name.toLowerCase().match(validExtensions)) {
-                showAlert('error', 'Invalid file type. Please upload MP3, WAV, MP4, or M4A audio files only.');
-                e.target.value = '';
-                return;
-            }
-            
-            // Validate file size (100MB)
-            if (file.size > 100 * 1024 * 1024) {
-                showAlert('error', 'File is too large. Maximum size is 100MB.');
-                e.target.value = '';
-                return;
-            }
-            
-            selectedFile = file;
-            
-            // Clear dropzone if it has files
-            if (dropzone.files.length > 0) {
-                dropzone.removeAllFiles();
-            }
-            
-            // Add file to dropzone manually
-            dropzone.addFile(file);
-            
-            showFileInfo(file);
-            validateForm();
+            handleFileSelection(file);
         }
     });
 
