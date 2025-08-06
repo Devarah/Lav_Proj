@@ -82,7 +82,7 @@ def upload_file():
             return redirect(url_for('index'))
         
         # Generate unique filename
-        filename = secure_filename(file.filename)
+        filename = secure_filename(file.filename or "")
         unique_filename = f"{uuid.uuid4()}_{filename}"
         file_path = os.path.join(app.config['UPLOAD_FOLDER'], unique_filename)
         
