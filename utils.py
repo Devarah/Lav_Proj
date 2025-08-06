@@ -5,7 +5,7 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
 
-ALLOWED_EXTENSIONS = {'mp3', 'wav'}
+ALLOWED_EXTENSIONS = {'mp3', 'wav', 'mp4', 'm4a'}
 
 def allowed_file(filename):
     """Check if file extension is allowed"""
@@ -19,7 +19,7 @@ def validate_audio_file(file_path):
     try:
         # Check file using magic
         file_type = magic.from_file(file_path, mime=True)
-        return file_type in ['audio/mpeg', 'audio/wav', 'audio/x-wav']
+        return file_type in ['audio/mpeg', 'audio/wav', 'audio/x-wav', 'audio/mp4', 'audio/m4a']
     except Exception:
         # Fallback to extension check if magic is not available
         return allowed_file(file_path)

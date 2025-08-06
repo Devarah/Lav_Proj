@@ -13,12 +13,13 @@ document.addEventListener('DOMContentLoaded', function() {
     Dropzone.autoDiscover = false;
     
     const dropzone = new Dropzone(dropzoneElement, {
-        url: '#', // We'll handle the upload through the form
+        url: '/upload', // Point to our upload endpoint
         autoProcessQueue: false,
         maxFiles: 1,
         acceptedFiles: '.mp3,.wav',
         maxFilesize: 100, // 100MB
         addRemoveLinks: true,
+        clickable: true, // Ensure clickable is enabled
         dictDefaultMessage: `
             <div class="text-center">
                 <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
@@ -39,7 +40,11 @@ document.addEventListener('DOMContentLoaded', function() {
             // Handle file added
             dz.on('addedfile', function(file) {
                 selectedFile = file;
-                fileInput.files = createFileList([file]);
+                try {
+                    fileInput.files = createFileList([file]);
+                } catch (e) {
+                    console.log('Could not set file input files:', e);
+                }
                 validateForm();
                 
                 // Show file info
@@ -70,6 +75,14 @@ document.addEventListener('DOMContentLoaded', function() {
         
         submitBtn.disabled = !(meetingTitle && hasFile);
         return meetingTitle && hasFile;
+    }
+
+    // Fallback upload button
+    const fallbackUpload = document.getElementById('fallbackUpload');
+    if (fallbackUpload) {
+        fallbackUpload.addEventListener('click', function() {
+            fileInput.click();
+        });
     }
 
     // Form input listeners
@@ -197,9 +210,11 @@ document.addEventListener('DOMContentLoaded', function() {
             const file = e.target.files[0];
             
             // Validate file type
-            const validTypes = ['audio/mpeg', 'audio/wav', 'audio/x-wav'];
-            if (!validTypes.includes(file.type) && !file.name.toLowerCase().match(/\.(mp3|wav)$/)) {
-                showAlert('error', 'Invalid file type. Please upload MP3 or WAV files only.');
+            const validTypes = ['audio/mpeg', 'audio/wav', 'audio/x-wav', 'audio/mp4', 'audio/m4a'];
+            const validExtensions = /\.(mp3|wav|mp4|m4a)$/i;
+            
+            if (!validTypes.includes(file.type) && !file.name.toLowerCase().match(validExtensions)) {
+                showAlert('error', 'Invalid file type. Please upload MP3, WAV, MP4, or M4A audio files only.');
                 e.target.value = '';
                 return;
             }
@@ -212,6 +227,15 @@ document.addEventListener('DOMContentLoaded', function() {
             }
             
             selectedFile = file;
+            
+            // Clear dropzone if it has files
+            if (dropzone.files.length > 0) {
+                dropzone.removeAllFiles();
+            }
+            
+            // Add file to dropzone manually
+            dropzone.addFile(file);
+            
             showFileInfo(file);
             validateForm();
         }
