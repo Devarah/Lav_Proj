@@ -57,23 +57,51 @@ def index():
 @app.route('/upload', methods=['POST'])
 def upload_file():
     """Handle file upload and processing"""
+    # Check if we're in demo mode
+    DEMO_MODE = os.environ.get("DEMO_MODE", "False").lower() in ["true", "1", "yes"]
+    
     try:
+        # Get form data
+        meeting_title = request.form.get('meeting_title', '').strip()
+        meeting_date = request.form.get('meeting_date', '').strip()
+        participants = request.form.get('participants', '').strip()
+        
+        if not meeting_title:
+            flash('Meeting title is required', 'error')
+            return redirect(url_for('index'))
+        
+        # In demo mode, skip actual file upload and use mock data
+        if DEMO_MODE:
+            app.logger.info("DEMO MODE: Skipping file upload, using sample data")
+            
+            # Generate demo meeting directly
+            transcript = transcribe_audio("demo.mp3")  # Will return mock transcript
+            summary = summarize_text(transcript)  # Will return mock summary
+            
+            # Save to database
+            meeting = models.Meeting()
+            meeting.title = meeting_title
+            meeting.date = datetime.strptime(meeting_date, '%Y-%m-%d').date() if meeting_date else datetime.now().date()
+            meeting.participants = participants
+            meeting.transcript = transcript
+            meeting.summary = summary
+            meeting.filename = "demo_audio.mp3"
+            db.session.add(meeting)
+            db.session.commit()
+            
+            flash('Meeting minutes generated successfully! (Demo Mode)', 'success')
+            return redirect(url_for('result', meeting_id=meeting.id))
+        
+        # Normal mode - process actual file upload
         # Validate form data
         if 'audio_file' not in request.files:
             flash('No file selected', 'error')
             return redirect(url_for('index'))
         
         file = request.files['audio_file']
-        meeting_title = request.form.get('meeting_title', '').strip()
-        meeting_date = request.form.get('meeting_date', '').strip()
-        participants = request.form.get('participants', '').strip()
         
         if file.filename == '':
             flash('No file selected', 'error')
-            return redirect(url_for('index'))
-        
-        if not meeting_title:
-            flash('Meeting title is required', 'error')
             return redirect(url_for('index'))
         
         # Validate file
