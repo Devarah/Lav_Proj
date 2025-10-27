@@ -15,6 +15,13 @@
                 <p class="text-muted mb-0">Generated on {{ meeting.created_at.strftime('%B %d, %Y at %I:%M %p') }}</p>
             </div>
             <div class="d-flex gap-2">
+                {% if meeting.participants %}
+                <form action="{{ url_for('send_email', meeting_id=meeting.id) }}" method="POST" class="d-inline">
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-envelope me-2"></i>Send to Participants
+                    </button>
+                </form>
+                {% endif %}
                 <a href="{{ url_for('export_meeting', meeting_id=meeting.id, format='pdf') }}" 
                    class="btn btn-outline-primary">
                     <i class="fas fa-file-pdf me-2"></i>Download PDF

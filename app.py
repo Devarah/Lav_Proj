@@ -9,6 +9,7 @@ import uuid
 from datetime import datetime
 from utils import allowed_file, validate_audio_file, generate_pdf, generate_txt
 from openai_service import transcribe_audio, summarize_text
+from email_service import send_meeting_minutes, parse_participant_emails
 
 # Configure logging
 logging.basicConfig(level=logging.DEBUG)
@@ -220,6 +221,47 @@ def export_meeting(meeting_id, format):
     except Exception as e:
         app.logger.error(f"Error exporting meeting: {str(e)}")
         flash(f'Error exporting meeting minutes: {str(e)}', 'error')
+        return redirect(url_for('result', meeting_id=meeting_id))
+
+@app.route('/send-email/<int:meeting_id>', methods=['POST'])
+def send_email(meeting_id):
+    """Send meeting minutes via email to participants"""
+    try:
+        meeting = models.Meeting.query.get_or_404(meeting_id)
+        
+        # Parse participant emails
+        participant_emails = parse_participant_emails(meeting.participants)
+        
+        if not participant_emails:
+            flash('No valid email addresses found in participants list. Please include email addresses (e.g., john@example.com).', 'error')
+            return redirect(url_for('result', meeting_id=meeting_id))
+        
+        # Generate PDF for attachment
+        export_filename = f"meeting_{meeting_id}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
+        export_path = os.path.join(app.config['EXPORT_FOLDER'], export_filename)
+        generate_pdf(meeting, export_path)
+        
+        # Send email
+        try:
+            send_meeting_minutes(
+                to_emails=participant_emails,
+                meeting_title=meeting.title,
+                meeting_date=meeting.date.strftime('%B %d, %Y'),
+                summary=meeting.summary,
+                pdf_path=export_path
+            )
+            
+            flash(f'Meeting minutes sent successfully to {len(participant_emails)} participant(s)!', 'success')
+        finally:
+            # Clean up temporary PDF
+            if os.path.exists(export_path):
+                os.remove(export_path)
+        
+        return redirect(url_for('result', meeting_id=meeting_id))
+        
+    except Exception as e:
+        app.logger.error(f"Error sending email: {str(e)}")
+        flash(f'Error sending email: {str(e)}', 'error')
         return redirect(url_for('result', meeting_id=meeting_id))
 
 @app.route('/history')

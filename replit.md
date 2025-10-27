@@ -1,6 +1,6 @@
 # Overview
 
-This is a Flask-based AI Meeting Minutes Generator application that automatically transcribes meeting audio files and generates summarized meeting minutes using OpenAI's Whisper and GPT-4o APIs. Users can upload MP3 or WAV audio files, provide meeting details, and receive professionally formatted meeting summaries that can be exported as PDF or TXT files.
+This is a Flask-based AI Meeting Minutes Generator application that automatically transcribes meeting audio files and generates summarized meeting minutes using OpenAI's Whisper and GPT-4o APIs. Users can upload MP3 or WAV audio files, provide meeting details, and receive professionally formatted meeting summaries that can be exported as PDF or TXT files. The application also supports sending meeting minutes via email to participants with PDF attachments.
 
 # User Preferences
 
@@ -45,6 +45,15 @@ Preferred communication style: Simple, everyday language.
 - **Text Export**: Plain text formatting for universal compatibility
 - **Template System**: Reusable export templates with consistent formatting
 
+## Email Functionality
+- **Email Service**: SMTP-based email sending via `email_service.py` module
+- **Participant Notification**: Automatically send meeting minutes to participants via email
+- **Email Parsing**: Extract email addresses from participants field using regex pattern matching
+- **HTML Emails**: Professional HTML-formatted emails with inline CSS styling
+- **PDF Attachments**: Attach generated PDF meeting minutes to emails
+- **SMTP Configuration**: Supports Gmail, Outlook, Yahoo, and custom SMTP servers via environment variables
+- **Demo Mode**: Optional demo mode (`DEMO_MODE=True`) for testing without OpenAI API calls
+
 # External Dependencies
 
 ## AI Services
@@ -70,7 +79,31 @@ Preferred communication style: Simple, everyday language.
 - **Font Awesome**: Icon library for enhanced user interface
 - **CDN Delivery**: External CDN hosting for frontend assets
 
+## Email Services
+- **SMTP Support**: Native Python smtplib for email delivery
+- **Multi-Provider**: Compatible with Gmail (App Passwords), Outlook, Yahoo, and custom SMTP
+- **Email Parsing**: Regex-based email extraction from participant lists
+- **HTML Templating**: Inline CSS for email client compatibility
+
 ## Development and Testing
 - **unittest**: Python testing framework for application testing
 - **Flask testing**: Built-in test client for endpoint testing
 - **Mock libraries**: Unit test mocking for external service dependencies
+- **Demo Mode**: Testing mode that bypasses OpenAI API calls with sample data
+
+## Environment Variables
+- **DEMO_MODE**: Set to `True` to use sample data instead of OpenAI API (for testing without credits)
+- **SMTP_HOST**: SMTP server hostname (default: smtp.gmail.com)
+- **SMTP_PORT**: SMTP server port (default: 587)
+- **SMTP_USER**: Email account username for sending
+- **SMTP_PASSWORD**: Email account password or app password
+- **FROM_EMAIL**: Email address to send from (defaults to SMTP_USER)
+- **FROM_NAME**: Display name for sender (default: AI Meeting Minutes)
+- **OPENAI_API_KEY**: OpenAI API key for Whisper and GPT-4o
+- **DATABASE_URL**: Database connection string (default: SQLite)
+- **SESSION_SECRET**: Flask session secret key
+
+## Additional Features
+- **Email to Participants**: Send meeting minutes with PDF attachments to participant email addresses
+- **Email Validation**: Automatic extraction and validation of email addresses from participant field
+- **Demo Mode**: Test full application workflow without consuming OpenAI API credits
